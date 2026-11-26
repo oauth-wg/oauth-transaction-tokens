@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-10T00:15:47.103696+00:00",
+  "timestamp": "2026-11-26T00:16:23.403925+00:00",
   "repo": "oauth-wg/oauth-transaction-tokens",
   "labels": [
     {
@@ -7556,6 +7556,54 @@
           "updatedAt": "2026-10-31T23:06:57Z"
         }
       ]
+    },
+    {
+      "number": 375,
+      "id": "I_kwDOJt_WwM8AAAABiH1CbA",
+      "title": "No mandatory-to-implement signing algorithm",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/375",
+      "state": "OPEN",
+      "author": "kanywst",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "\u00a79.1 (-11) has no requirement on `alg`; the only value in the document is RS256 in the example header. kontxt signs and verifies RS256 only and visado started with Ed25519 and ES256, so the two shared no algorithm.\n\nNaming one mandatory-to-implement algorithm would fix this, as draft-ietf-wimse-workload-creds \u00a75.1 does for WITs with ES256. If Ed25519 is the one, the fully-specified `Ed25519` (RFC 9864) rather than `EdDSA`.\n\nInterop results: https://github.com/kanywst/visado/blob/7878555994bd02d290cc5bd036a8e821e186c281/docs/interop.md#transaction-tokens-draft-ietf-oauth-transaction-tokens-11\n",
+      "createdAt": "2026-11-24T15:07:19Z",
+      "updatedAt": "2026-11-24T15:16:11Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 376,
+      "id": "I_kwDOJt_WwM8AAAABiH1ExA",
+      "title": "aud as an array",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/376",
+      "state": "OPEN",
+      "author": "kanywst",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "\u00a79.2 (-11) says `aud` MUST identify the Trust Domain and the token MUST NOT be accepted outside it. RFC 7519 \u00a74.1.3 allows a string or an array, and the draft does not say whether an array is allowed, or whether a token whose `aud` array names two trust domains is valid in both.\n\nImplementations differ: atlas-go accepts any array that contains the recipient's trust domain; visado accepts only a one-element array.\n\nA sentence in \u00a79.2 and \u00a712.2 (a single string, or an array with exactly one element) would settle it.\n",
+      "createdAt": "2026-11-24T15:07:20Z",
+      "updatedAt": "2026-11-24T15:07:20Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 377,
+      "id": "I_kwDOJt_WwM8AAAABiH1Ghg",
+      "title": "typ: is application/txntoken+jwt accepted?",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/377",
+      "state": "OPEN",
+      "author": "kanywst",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "\u00a79.1 (-11) says `typ` MUST be `txntoken+jwt`. RFC 7515 \u00a74.1.9 makes the `application/` prefix optional, so `application/txntoken+jwt` (the type registered in \u00a716.3) names the same media type. The draft does not say whether a recipient accepts it.\n\natlas-go and kontxt reject it; visado accepts it. RFC 9068 \u00a74 spells out both forms for `at+jwt`; the same in \u00a712.2 would remove the difference.\n",
+      "createdAt": "2026-11-24T15:07:21Z",
+      "updatedAt": "2026-11-24T15:07:21Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
