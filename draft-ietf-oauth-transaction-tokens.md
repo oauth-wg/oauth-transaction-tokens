@@ -174,7 +174,7 @@ The TTS responds to a successful invocation by generating a Txn-Token. The calli
 If the requesting service does not have an inbound token that it can use in its request to the TTS, it MAY generate a self-signed JWT and present that in the request in place of the external authorization token. This can be the case when the external authentication does not use an access token or when the requesting service is initiating a scheduled internal request for itself or on behalf of a user of the system.
 
 # Txn-Token Lifetime {#txn-token-lifetime}
-Txn-Tokens are expected to be short-lived (on the order of minutes or less), and as a result MUST be used only for the expected duration of an external or internal invocation. If the token or other credential (e.g. self-signed JWT) presented to the TTS when requesting a Txn-Token has an expiration time, then the TTS MUST NOT issue a Txn-Token if the expiration time has passed. The lifetime of the Txn-Token itself MAY exceed the expiration time of the presented token, subject to the policy of the TTS. The TTS SHOULD assess whether the Txn-Token’s assigned lifetime and transaction binding adequately mitigate the risks of a Txn-Token lifetime that exceeds the presented subject token’s expiration time. If a long-running process such as a batch or offline task is involved, the mechanism used to perform the external or internal invocation still results in a short-lived Txn-Token (see {{lifetime}}).
+Txn-Tokens are expected to be short-lived (on the order of minutes or less), and as a result MUST be used only for the expected duration of an external or internal invocation. If the token or other credential (e.g. self-signed JWT) presented to the TTS when requesting a Txn-Token has an expiration time, then the TTS MUST NOT issue a Txn-Token if the expiration time has passed.  In this case the TTS returns an error as described in {{txn-token-response}}. The lifetime of the Txn-Token itself MAY exceed the expiration time of the presented token, subject to the policy of the TTS. The TTS SHOULD assess whether the Txn-Token’s assigned lifetime and transaction binding adequately mitigate the risks of a Txn-Token lifetime that exceeds the presented subject token’s expiration time. If a long-running process such as a batch or offline task is involved, the mechanism used to perform the external or internal invocation still results in a short-lived Txn-Token (see {{lifetime}}).
 
 # Benefits of Txn-Tokens
 Txn-Tokens prevent unauthorized invocations by allowing a workload to independently verify the identity of the user or workload that initiated an external call, as well as any contextual information relevant to processing that call. This results in the following benefits:
@@ -505,7 +505,7 @@ A successful response to a Txn-Token Request MUST include the following values d
 
 The Txn-Token Response MUST NOT include the `refresh_token` value.
 
-If the TTS responds with an error, the error response is as described in Section 5.2 of {{RFC6749}}.
+If the TTS responds with an error, the error response is as described in {{Section 2.2.2 of RFC8693}}.
 
 {{figtxtokenresponse}} shows a non-normative example of a Txn-Token Response.
 
@@ -602,7 +602,7 @@ Transaction tokens support the principle of least privilege since they are narro
 Using a dedicated HTTP header distinct from the `Authorization` header allows services to distinguish between transaction tokens and other HTTP authentication schemes, such as access tokens.
 
 ## Unknown `subject_token` scope
-If the scope associated with a `subject_token` cannot be determined from the token or another trusted source, the TTS cannot ensure that the requested scope does not expand the authorization represented by that token. The TTS MUST reject the Txn-Token Request and MUST NOT treat an unknown scope as unconstrained.
+If the scope associated with a `subject_token` cannot be determined from the token or another trusted source, the TTS cannot ensure that the requested scope does not expand the authorization represented by that token. The TTS MUST reject the Txn-Token Request and MUST NOT treat an unknown scope as unconstrained. The error response is as described in {{txn-token-response}}.
 
 ## Txn-Token as a `subject_token`
 A TTS MUST exercise caution when receiving a Txn-token as a `subject_token`. Any Txn-Token issued in response to such a request is effectively a replacement Txn-Token. Replacing Txn-Tokens potentially negates the primary purpose of having Txn-Tokens. When issuing replacement Txn-Tokens, a TTS:
@@ -611,7 +611,7 @@ A TTS MUST exercise caution when receiving a Txn-token as a `subject_token`. Any
 * MAY enable additional asserted values.
 * MUST NOT enable modification to asserted values that expand the scope of permitted actions.
 * MUST NOT modify `txn`, `sub`, and `aud` values of the Txn-Token in the request.
-* MUST NOT issue a new Txn-Token when the Txn-Token being replaced has expired.
+* MUST NOT issue a new Txn-Token when the Txn-Token being replaced has expired. The error response is as described in {{txn-token-response}}.
 * MAY issue a replacement Txn-Token with a lifetime exceeding the lifetime of the input Txn-Token, subject to the policy of the TTS.
 * SHOULD limit the number of times a Txn-Token is replaced if it allows extending the lifetime beyond that of the input Txn-Token to reduce replay risks.
 * MUST maintain the Call Chain of workloads that requested the Txn-Token being replaced in the subsequently issued Txn-Token. The mechanism for maintaining this Call Chain is out of scope for this specification.
