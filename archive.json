@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T00:16:23.403925+00:00",
+  "timestamp": "2026-12-15T00:19:42.048776+00:00",
   "repo": "oauth-wg/oauth-transaction-tokens",
   "labels": [
     {
@@ -86,6 +86,11 @@
     {
       "name": "WGLC Discuss",
       "description": null,
+      "color": "aaaaaa"
+    },
+    {
+      "name": "Shepherd",
+      "description": "Shepherd review feedback",
       "color": "aaaaaa"
     }
   ],
@@ -7602,6 +7607,200 @@
       "body": "\u00a79.1 (-11) says `typ` MUST be `txntoken+jwt`. RFC 7515 \u00a74.1.9 makes the `application/` prefix optional, so `application/txntoken+jwt` (the type registered in \u00a716.3) names the same media type. The draft does not say whether a recipient accepts it.\n\natlas-go and kontxt reject it; visado accepts it. RFC 9068 \u00a74 spells out both forms for `at+jwt`; the same in \u00a712.2 would remove the difference.\n",
       "createdAt": "2026-11-24T15:07:21Z",
       "updatedAt": "2026-11-24T15:07:21Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 378,
+      "id": "I_kwDOJt_WwM8AAAABoYnheQ",
+      "title": "Shepherd Feedback: Error code when the subject token has expired",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/378",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 6\n\n\u201c.., .then the TTS MUST NOT issue a Txn-Token if the expiration time has passed.\u201d\n\nWhat error code should be returned in this case?\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:06Z",
+      "updatedAt": "2026-12-14T18:29:37Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "PieterKas",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Looking at RFC 8693 token exchange request, Section 2.2.2 already covers this case: if the `subject_token` is \"invalid for any reason, or unacceptable based on policy\". It requires `invalid_request`, which fits the expired subject token error.\n\nSection 11.4 talks about error responses, so maybe we addd the text there and point to is from Section 6 and other places that need to change or be more explicit with error handling\n\nSomething like:\n\n> If the TTS rejects a Txn-Token Request because the `subject_token` is invalid, expired, or unacceptable based on policy, it MUST use the `invalid_request` error code as defined in Section 2.2.2 of RFC 8693.\n",
+          "createdAt": "2026-12-14T18:29:37Z",
+          "updatedAt": "2026-12-14T18:29:37Z"
+        }
+      ]
+    },
+    {
+      "number": 379,
+      "id": "I_kwDOJt_WwM8AAAABoYnl_w",
+      "title": "Shepherd Feedback: Error code when the subject_token scope is unknown",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/379",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 13.14\n\n\u201cThe TTS MUST reject the Txn-Token Request and MUST NOT treat an unknown scope as unconstrained.\u201d\n\nWhat error code should be returned in this case?\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:09Z",
+      "updatedAt": "2026-12-14T19:36:44Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "PieterKas",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Proposal: same resolution as #378. Section 11.4 would reference RFC 8693 Section 2.2.2 for error responses, and Section 13.14 would point to Section 11.4. Under RFC 8693 Section 2.2.2 a `subject_token` that is unacceptable based on policy results in `invalid_request`, which covers a subject token whose scope cannot be determined.",
+          "createdAt": "2026-12-14T19:36:44Z",
+          "updatedAt": "2026-12-14T19:36:44Z"
+        }
+      ]
+    },
+    {
+      "number": 380,
+      "id": "I_kwDOJt_WwM8AAAABoYnp9A",
+      "title": "Shepherd Feedback: Error code when a workload receives an invalid Txn-Token",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/380",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 12.2\n\nWhat error code should the workload return if the Txn-Token is not valid?\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:12Z",
+      "updatedAt": "2026-12-14T19:54:00Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "PieterKas",
+          "authorAssociation": "COLLABORATOR",
+          "body": "I don't think we should define the error codes or how error codes are signaled between workloads. The spec defines how a Txn-Token is conveyed over HTTP, but how a workload reports a failed request is part of that workload's own API and differs between applications and deployments. I think we can call out that requests must be rejected, but then define the mechanism and actual error codes as out of scope.\n\nSomething like:\n\n> If any of these checks fail, the workload MUST reject the request. How the rejection is communicated to the calling workload depends on the protocol and application in use and is out of scope for this specification.",
+          "createdAt": "2026-12-14T19:54:00Z",
+          "updatedAt": "2026-12-14T19:54:00Z"
+        }
+      ]
+    },
+    {
+      "number": 381,
+      "id": "I_kwDOJt_WwM8AAAABoYnuGw",
+      "title": "Shepherd Feedback: Error code when a txn value has been seen before",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/381",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 13.12\n\n\u201cRequests to the same workload for which the txn value has been seen before would be declined.\u201d\n\nWhat error code should be returned in this case?\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:15Z",
+      "updatedAt": "2026-12-14T20:00:40Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "PieterKas",
+          "authorAssociation": "COLLABORATOR",
+          "body": "This feels similar to #380 in that we can define the error behaviour, but the errors and how the applications ccommunicate it is out of scope for the specc.",
+          "createdAt": "2026-12-14T20:00:40Z",
+          "updatedAt": "2026-12-14T20:00:40Z"
+        }
+      ]
+    },
+    {
+      "number": 382,
+      "id": "I_kwDOJt_WwM8AAAABoYnwlA",
+      "title": "Shepherd Feedback: Multiple workloads in the req_wl claim",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/382",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 9\n\nOne of the comments in the document history talks about multiple workloads being represented in the req_wl claim, but it is not clear to me how that is reflected in the definition in this section.\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:17Z",
+      "updatedAt": "2026-12-14T16:01:40Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 383,
+      "id": "I_kwDOJt_WwM8AAAABoYnyug",
+      "title": "Shepherd Feedback: Missing IANA registration for req_wl",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/383",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 16.2\n\nMissing registration entry for req_wl.\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:19Z",
+      "updatedAt": "2026-12-14T16:01:41Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 384,
+      "id": "I_kwDOJt_WwM8AAAABoYn05A",
+      "title": "Shepherd Feedback: \"No privacy considerations\" in media type registration contradicts Section 15.1",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/384",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 16.3\n\n\u201cTransaction Tokens are short-lived tokens used within a trusted environment, so there are no privacy considerations. Transaction Tokens are unmodifiable tokens, which need integrity protection.\u201d\n\nThe claim that there are \u201cno privacy considerations\u201d seems to be contradicting section 15.1.\n\nIf not, can you please clarify this part for me?\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:20Z",
+      "updatedAt": "2026-12-14T16:01:43Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 385,
+      "id": "I_kwDOJt_WwM8AAAABoYn3UQ",
+      "title": "Shepherd Feedback: Unstructured Txn-Token header field and the RFC 9651 reference",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/385",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 16.4\n\nThis section defines an unstructured header field, but there is a reference to RFC9651 which defines a structured header field.\n\nIf this section is meant to define an unstructured header field, then remove the reference to RFC9651. Otherwise, update this section to make it clear that this is a structured field.\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:22Z",
+      "updatedAt": "2026-12-14T16:01:44Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 386,
+      "id": "I_kwDOJt_WwM8AAAABoYn46g",
+      "title": "Shepherd Feedback: Editorial issues",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/issues/386",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Shepherd"
+      ],
+      "body": "Section 9.2\n\n\u201ctctx: \u2026 For additional context please refer to Section 9.2.2\u201d\n\nReplace 9.2.2 with 9.2.3\n\n\u201crctx: \u2026 For additional context please refer to Section 9.2.3\u201d\n\nReplace 9.2.3 with 9.2.2\n\nSection 9.2.4\n\n\u201cfield claims\u201d -> \u201cclaims\u201d\n\nSection 11.4\n\n\u201cMUST bet\u201d -> \u201cMUST be\u201d\n\nSection 13.12\n\n\u201cTransaction tokens represents\u201d: drop the \u201cs\u201d from \u201crepresents\u201d\n\nSection 13.13\n\n\u201cBy maintaining a distinct token type, the protocol ensures that context propagation \u2026\u201d\n\nThe end of this sentence feels like something is missing. Can this be reworded to make the intent clearer?\n\nSection 13.15\n\n\u201cwhen receiving a Txn-token\u201d -> Txn-Token (capitalize the T in token for consistency)\n\nSection 17.1\n\nThe title for [IANA.HTTP.FieldNames] is not aligned with the citation.\n\nThroughout the doc\n\nThere are multiple instances of \u201csection section\u201d.\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
+      "createdAt": "2026-12-14T16:01:23Z",
+      "updatedAt": "2026-12-14T16:01:45Z",
       "closedAt": null,
       "comments": []
     }
@@ -24131,6 +24330,32 @@
       "headRepository": "shlee1223/oauth-transaction-tokens",
       "headRefName": "register-req-wl-claim",
       "headRefOid": "044cc424d270d3dd74a7266a73755ad9897d1291",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 387,
+      "id": "PR_kwDOJt_WwM8AAAABW3H3Vw",
+      "title": "Update error response references and scope handling",
+      "url": "https://github.com/oauth-wg/oauth-transaction-tokens/pull/387",
+      "state": "OPEN",
+      "author": "PieterKas",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Clarified error response handling and scope rejection for Txn-Token Requests. See issue #378 and #379",
+      "createdAt": "2026-12-14T19:37:45Z",
+      "updatedAt": "2026-12-14T19:37:45Z",
+      "baseRepository": "oauth-wg/oauth-transaction-tokens",
+      "baseRefName": "main",
+      "baseRefOid": "6969bbec1ad6b8df576f3eaab5f0ccf5f7248d0c",
+      "headRepository": "oauth-wg/oauth-transaction-tokens",
+      "headRefName": "PieterKas-patch-1",
+      "headRefOid": "2ccadc9d09c10e35671625b8011158c995b814f4",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
