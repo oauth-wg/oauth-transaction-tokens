@@ -674,7 +674,7 @@ The following entry will be proposed using the IANA Media Type registration {{IA
 * Encoding Considerations: 7-bit text
 * Security Considerations:
   1. The media type is used to identify JWTs that may be used as Transaction Tokens. It is a piece of data, and may not contain executable content.
-  2. Transaction Tokens are short-lived tokens used within a trusted environment, so there are no privacy considerations. Transaction Tokens are unmodifiable tokens, which need integrity protection.
+  2. Privacy considerations for Transaction Tokens are described in {{Privacy}}.
   3. The JWTs representing Transaction Tokens are signed, and therefore are integrity protected. A recipient of a Transaction Token must verify the signature on the Transaction Token before using it.
   4. There are no additional security considerations specific to the use of JWTs as Transaction Tokens.
   5. The Transaction Tokens format does not require the use of links within the token. If links are used by specific instances of Transaction Tokens, then their interpretation is usage specific.
@@ -710,6 +710,7 @@ The authors would like to thank John Bradley, Kelley Burgin, Brian Campbell, Nav
 {:numbered="false"}
 * Fixes mixed up forward references: (issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/369)
 * Simplified text to avoid confusion about transaction token content: (issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/370)
+* Replaced the "no privacy considerations" statement in the media type registration with a reference to the Privacy Considerations section (see issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/384)
 
 ## Since Draft 10
 {:numbered="false"}
