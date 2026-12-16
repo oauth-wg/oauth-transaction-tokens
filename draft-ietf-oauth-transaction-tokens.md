@@ -58,7 +58,6 @@ normative:
   RFC9068: # JWT Profile for OAuth 2.0 Access Tokens
   RFC9110: # HTTP
   RFC9111: # HTTP Caching
-  RFC9651: # Structured HTTP Header fields
   I-D.ietf-oauth-identity-chaining: # OAuth Identity and Authorization Chaining
 
   IANA.HTTP.FieldNames:
@@ -710,6 +709,7 @@ The authors would like to thank John Bradley, Kelley Burgin, Brian Campbell, Nav
 {:numbered="false"}
 * Fixes mixed up forward references: (issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/369)
 * Simplified text to avoid confusion about transaction token content: (issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/370)
+* Removed the unused reference to RFC 9651, as the Txn-Token header is an unstructured field (see issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/385)
 
 ## Since Draft 10
 {:numbered="false"}
