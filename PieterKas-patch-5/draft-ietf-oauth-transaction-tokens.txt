@@ -1207,7 +1207,7 @@ Table of Contents
    [IANA.OAuth.Parameters] registry.  It also registers the following
    claims defined in Section 9.2 in the IANA JSON Web Token Claims
    Registry defined in [RFC7519].  It also registers the Media Type
-   [IANA.MediaTypes] "txntoken+jwt" as defined in the Section 9.1.
+   [IANA.MediaTypes] "txntoken+jwt" as defined in Section 9.1.
 
 16.1.  OAuth URI Subregistry Contents
 
