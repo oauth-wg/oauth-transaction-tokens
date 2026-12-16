@@ -62,10 +62,10 @@ normative:
   I-D.ietf-oauth-identity-chaining: # OAuth Identity and Authorization Chaining
 
   IANA.HTTP.FieldNames:
-    title: HTTP Authentication Schemes
+    title: Hypertext Transfer Protocol (HTTP) Field Name Registry
     target: https://www.iana.org/assignments/http-fields/
     author:
-      -name: IANA
+      - name: IANA
   IANA.OAuth.Parameters:
     title: OAuth Parameters
     target: https://www.iana.org/assignments/oauth-parameters
@@ -113,7 +113,7 @@ Modern computing architectures often consist of multiple independently running c
 * Parameter modification or augmentation.
 * Theft of tokens used to convey authorization context (e.g. OAuth 2.0 access tokens).
 
-Transaction Tokens (Txn-Tokens) are intended to reduce these risks by carrying user or workload identity, along with authorization and request context, in short-lived, signed JWTs that are bound to specific transactions and propagated throughout the Call Chain within a Trust Domain. The authorization and request context include parameters of the original call, environmental attributes such as the IP address of the original caller, user and workload identity information and other information that is expected to remain consistent across subsequent workload invocations, including information added within the Trust Domain after the initial request. Downstream workloads use Txn-tokens to apply authorization decisions based on this context within a specific transaction. Txn-Tokens are cryptographically protected, enabling downstream workloads to detect unauthorized modification of this information. Txn-Tokens reduce risk by making it harder for an attacker to invoke workloads outside an authorized transaction, impersonate users or workloads within a transaction, modify request context for a transaction, or rely on stolen access tokens alone.
+Transaction Tokens (Txn-Tokens) are intended to reduce these risks by carrying user or workload identity, along with authorization and request context, in short-lived, signed JWTs that are bound to specific transactions and propagated throughout the Call Chain within a Trust Domain. The authorization and request context include parameters of the original call, environmental attributes such as the IP address of the original caller, user and workload identity information and other information that is expected to remain consistent across subsequent workload invocations, including information added within the Trust Domain after the initial request. Downstream workloads use Txn-Tokens to apply authorization decisions based on this context within a specific transaction. Txn-Tokens are cryptographically protected, enabling downstream workloads to detect unauthorized modification of this information. Txn-Tokens reduce risk by making it harder for an attacker to invoke workloads outside an authorized transaction, impersonate users or workloads within a transaction, modify request context for a transaction, or rely on stolen access tokens alone.
 
 Txn-Tokens apply both to transactions initiated by an external event, such as an Internet-facing API invocation, and to transactions initiated from within the Trust Domain.
 
@@ -400,7 +400,7 @@ The figure below {{figleaftxtokenbody}} shows a non-normative example of the JWT
 }
 ~~~
 {: #figleaftxtokenbody title="Example: Txn-Token Body"}
-A Txn-Token from an internal request would look much the same except the rctx and tctx field claims would be populated with information from the initiating workloads request.
+A Txn-Token from an internal request would look much the same except the rctx and tctx claims would be populated with information from the initiating workload's request.
 
 # Txn-Token Service (TTS)
 A Txn-Token Service (TTS) uses {{RFC8693}} as described in this specification to issue transaction tokens in response to HTTP requests. The unique properties of the Txn-Token requests and responses are described below. The TTS MAY optionally support other OAuth 2.0 endpoints and features, but that is not a requirement for it to be a TTS.
@@ -492,7 +492,7 @@ When the TTS receives a Txn-Token Request it:
 * The TTS MAY set the `iss` claim of the Txn-Token to a value defining the entity that signed the Txn-Token.
 * The TTS MUST evaluate the value specified in the `scope` parameter of the request to determine the `scope` claim of the issued Txn-Token.
 * If a `request_context` parameter is present in the Txn-Token Request, the TTS SHOULD evaluate the content of the `request_context` parameter and may include claims in the `rctx` claim of the issued Txn-Token based on the `request_context` parameter. The TTS is authoritative for the set of claims made available in the `rctx` claim. The claims included in the `rctx` claim of the issued Txn-Token may be an exact match of those on the `request_context`, may be derived from the `request_context`, or independently asserted by the TTS.
-* If a `request_details` parameter is present in the Txn-Token Request, the TTS SHOULD evaluate the content of the `request_details` parameter and may include claims in the `tctx` claim of the issued Txn-token based on the `request_details` parameter. The claims included in the `tctx` claim of the issued Txn-Token may be an exact match of those on the `request_details`, or may be derived from the `request_details`. The TTS is authoritative for the set of claims made available in the `tctx` claim and MAY include additional claims unrelated to the `request_details`.
+* If a `request_details` parameter is present in the Txn-Token Request, the TTS SHOULD evaluate the content of the `request_details` parameter and may include claims in the `tctx` claim of the issued Txn-Token based on the `request_details` parameter. The claims included in the `tctx` claim of the issued Txn-Token may be an exact match of those on the `request_details`, or may be derived from the `request_details`. The TTS is authoritative for the set of claims made available in the `tctx` claim and MAY include additional claims unrelated to the `request_details`.
 
 The TTS MAY provide additional processing and verification that is outside the scope of this specification.
 
@@ -501,7 +501,7 @@ A successful response to a Txn-Token Request MUST include the following values d
 
 * The `token_type` value MUST be set to `N_A` per guidance in OAuth 2.0 Token Exchange {{RFC8693}}.
 * The `access_token` value MUST be the Txn-Token JWT.
-* The `issued_token_type` value MUST bet set to `urn:ietf:params:oauth:token-type:txn_token`.
+* The `issued_token_type` value MUST be set to `urn:ietf:params:oauth:token-type:txn_token`.
 
 The Txn-Token Response MUST NOT include the `refresh_token` value.
 
@@ -592,12 +592,12 @@ A TTS should be selective in which workloads can successfully request a Txn-Toke
 The TTS may need to rotate signing keys. When doing so, it MAY adopt the key rotation practices in Section 10.1.1 of {{OpenIdConnect}}.
 
 ## Transaction Tokens Are Not Authentication Credentials
-A workload MUST NOT use a transaction token to authenticate itself to another workload, service or the TTS. Transaction tokens represents information relevant to authorization decisions and are not workload identity credentials. Authentication between the workload and the TTS is described in {{Mutual-Authentication}}.
+A workload MUST NOT use a transaction token to authenticate itself to another workload, service or the TTS. Transaction tokens represent information relevant to authorization decisions and are not workload identity credentials. Authentication between the workload and the TTS is described in {{Mutual-Authentication}}.
 
 ## Transaction Tokens Are Not OAuth 2.0 Access Tokens
 A workload MUST NOT use a transaction token as an OAuth 2.0 Access Token. An OAuth 2.0 Access Token represents a grant of authority to a client, a transaction token represents the context of a specific transaction. The separation of the transaction token from the OAuth 2.0 Access Token is a deliberate design choice as described in {{introduction}}.
 
-Transaction tokens support the principle of least privilege since they are narrowly scoped to a single transaction and have short lifetimes. This makes them less susceptible to broad replay attacks than the longer-lived access tokens. By maintaining a distinct token type, the protocol ensures that context propagation while minimizing the risk of lateral access if a transaction token is intercepted within the Trust Domain. This separation also reduces the need for including transaction context in the access token, reducing token size.
+Transaction tokens support the principle of least privilege since they are narrowly scoped to a single transaction and have short lifetimes. This makes them less susceptible to broad replay attacks than the longer-lived access tokens. By maintaining a distinct token type, the protocol ensures context propagation while minimizing the risk of lateral access if a transaction token is intercepted within the Trust Domain. This separation also reduces the need for including transaction context in the access token, reducing token size.
 
 Using a dedicated HTTP header distinct from the `Authorization` header allows services to distinguish between transaction tokens and other HTTP authentication schemes, such as access tokens.
 
@@ -605,7 +605,7 @@ Using a dedicated HTTP header distinct from the `Authorization` header allows se
 If the scope associated with a `subject_token` cannot be determined from the token or another trusted source, the TTS cannot ensure that the requested scope does not expand the authorization represented by that token. The TTS MUST reject the Txn-Token Request and MUST NOT treat an unknown scope as unconstrained.
 
 ## Txn-Token as a `subject_token`
-A TTS MUST exercise caution when receiving a Txn-token as a `subject_token`. Any Txn-Token issued in response to such a request is effectively a replacement Txn-Token. Replacing Txn-Tokens potentially negates the primary purpose of having Txn-Tokens. When issuing replacement Txn-Tokens, a TTS:
+A TTS MUST exercise caution when receiving a Txn-Token as a `subject_token`. Any Txn-Token issued in response to such a request is effectively a replacement Txn-Token. Replacing Txn-Tokens potentially negates the primary purpose of having Txn-Tokens. When issuing replacement Txn-Tokens, a TTS:
 
 * MAY enable modifications to asserted values that reduce the scope of permitted actions.
 * MAY enable additional asserted values.
@@ -632,36 +632,36 @@ Complete Txn-Tokens MUST NOT be logged verbatim. This is in order to prevent rep
 
 # IANA Considerations {#IANA}
 
-This specification registers the following token type identifiers to the "OAuth URI" subregistry of the "OAuth Parameters" {{IANA.OAuth.Parameters}} registry. It also registers the following claims defined in Section {{txn-token-claims}} in the IANA JSON Web Token Claims Registry defined in {{RFC7519}}. It also registers the Media Type {{IANA.MediaTypes}} "txntoken+jwt" as defined in the section {{txn-token-header}}.
+This specification registers the following token type identifiers to the "OAuth URI" subregistry of the "OAuth Parameters" {{IANA.OAuth.Parameters}} registry. It also registers the following claims defined in {{txn-token-claims}} in the IANA JSON Web Token Claims Registry defined in {{RFC7519}}. It also registers the Media Type {{IANA.MediaTypes}} "txntoken+jwt" as defined in {{txn-token-header}}.
 
 ## OAuth URI Subregistry Contents
 
 * URN: urn:ietf:params:oauth:token-type:txn_token
   * Common Name: Transaction Token
   * Change Controller: IETF
-  * Specification Document Section {{txn-token-request}} of this specification
+  * Specification Document: {{txn-token-request}} of this specification
 
 * URN: urn:ietf:params:oauth:token-type:self_signed
   * Common Name: Token type for Self-signed JWT
   * Change Controller: IETF
-  * Specification Document: Section {{self-signed-subject-token-type}} of this specification
+  * Specification Document: {{self-signed-subject-token-type}} of this specification
 
 * URN: urn:ietf:params:oauth:token-type:unsigned_json
   * Common Name: Token type for Unsigned JSON Object
   * Change Controller: IETF
-  * Specification Document: Section {{unsigned-json-subject-token-type}} of this specification
+  * Specification Document: {{unsigned-json-subject-token-type}} of this specification
 
 ## JWT Claims Registry Contents
 
 * Claim Name: `tctx`
   * Claim Description: The transaction authorization details
   * Change Controller: IETF
-  * Specification Document: Section {{txn-token-claims}} of this specification
+  * Specification Document: {{txn-token-claims}} of this specification
 
 * Claim Name: `rctx`
   * Claim Description: The requester context
   * Change Controller: IETF
-  * Specification Document: Section {{txn-token-claims}} of this specification
+  * Specification Document: {{txn-token-claims}} of this specification
 
 ## IANA Media Type Registration Contents
 The following entry will be proposed using the IANA Media Type registration {{IANA.MediaTypes}} form.
@@ -688,13 +688,13 @@ The following entry will be proposed using the IANA Media Type registration {{IA
 * Contact Person: Atul Tulshibagwale
 
 ## HTTP Header
-The header name `Txn-Token` is proposed to be added to the HTTP Field Name Registry {{IANA.HTTP.FieldNames}} as an unstructured Header Field. This header is defined in the section {{txn-token-http-header}}. The following entry will be proposed in the HTTP Field Name Registry. Note that this is an unstructured field, therefore the value of the Type field is left empty as shown below:
+The header name `Txn-Token` is proposed to be added to the HTTP Field Name Registry {{IANA.HTTP.FieldNames}} as an unstructured Header Field. This header is defined in {{txn-token-http-header}}. The following entry will be proposed in the HTTP Field Name Registry. Note that this is an unstructured field, therefore the value of the Type field is left empty as shown below:
 
 * Field Name: `Txn-Token`
 * Type:
 * Status: permanent
-* Specification Document: Section {{txn-token-http-header}} of this document
-* Comment: The `Authorization` header cannot be used for Txn-tokens because that header may be used for service-to-service authorization, and the services may simultaneously require the use of Txn-tokens to convey detailed immutable information such as user identity and details of fine-grained authorization that are included in the Txn-token.
+* Specification Document: {{txn-token-http-header}} of this document
+* Comment: The `Authorization` header cannot be used for Txn-Tokens because that header may be used for service-to-service authorization, and the services may simultaneously require the use of Txn-Tokens to convey detailed immutable information such as user identity and details of fine-grained authorization that are included in the Txn-Token.
 
 --- back
 
@@ -710,6 +710,7 @@ The authors would like to thank John Bradley, Kelley Burgin, Brian Campbell, Nav
 {:numbered="false"}
 * Fixes mixed up forward references: (issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/369)
 * Simplified text to avoid confusion about transaction token content: (issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/370)
+* Editorial fixes from shepherd review (see issue https://github.com/oauth-wg/oauth-transaction-tokens/issues/386)
 
 ## Since Draft 10
 {:numbered="false"}
