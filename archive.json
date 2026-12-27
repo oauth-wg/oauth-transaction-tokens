@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-24T00:14:46.613473+00:00",
+  "timestamp": "2026-12-27T00:16:09.786083+00:00",
   "repo": "oauth-wg/oauth-transaction-tokens",
   "labels": [
     {
@@ -7704,7 +7704,7 @@
       ],
       "body": "Section 13.12\n\n\u201cRequests to the same workload for which the txn value has been seen before would be declined.\u201d\n\nWhat error code should be returned in this case?\n\nSource: https://mailarchive.ietf.org/arch/msg/oauth/_kxWDJFR-n5imt4xUhlZJmmcid4/\n",
       "createdAt": "2026-12-14T16:01:15Z",
-      "updatedAt": "2026-12-22T11:08:17Z",
+      "updatedAt": "2026-12-24T04:30:26Z",
       "closedAt": null,
       "comments": [
         {
@@ -7748,6 +7748,13 @@
           "body": "I agree with keeping the analysis at the application level. Both the fan-in and the multiple calls to the risk service use cases have the same characteristic that the intermediate workload passing the txn-token to the \"same\" service is different. In that case the receiving service can keep the sending-service:txn-token pair and use that to help detect replay attacks. This is not an exhaustive solution so maybe we could add some more guidance in the Security Considerations section while making application level replay detection out of scope for the specification.",
           "createdAt": "2026-12-22T11:08:17Z",
           "updatedAt": "2026-12-22T11:08:17Z"
+        },
+        {
+          "author": "frostyhand",
+          "authorAssociation": "NONE",
+          "body": "@PieterKas +1 to mentioning `jti`. It won't separate the repeat calls discussed above, but it does fix a logging problem.\n\nSection 15.2 says a hash of the Txn-Token may be logged to match it with the TTS logs. That can fail for replacement tokens, because `txn`, `sub` and `aud` have to stay the same. In [my prototype](https://github.com/frostyhand/spiffe-agent-delegation), I had two instances of one workload replace the same Txn-Token within the same second. With EdDSA and RS256, the two new tokens were byte for byte identical, so one hash pointed to two grants. ES256 and PS256 gave different tokens, but only because those signatures are randomized.\n\nOne sentence in 15.2 would cover it:\n\n> A TTS can include a unique `jti` claim in each Txn-Token it issues, so that every issued token can be identified in logs, including replacements that share a `txn` value.\n\nI can send a PR if that's useful.\n",
+          "createdAt": "2026-12-24T04:30:26Z",
+          "updatedAt": "2026-12-24T04:30:26Z"
         }
       ]
     },
